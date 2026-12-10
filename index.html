@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ask a yes-or-no question. Shake the Minus Nine and get a thoroughly pessimistic answer.">
+<meta name="theme-color" content="#13241f">
+<title>The Minus Nine</title>
+<style>
+  :root { color-scheme: dark; --chalk:#fff1d5; --gold:#ffca69; --ink:#13241f; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100svh; display:grid; place-items:center;
+    background:repeating-linear-gradient(120deg,#ffffff04 0 1px,transparent 1px 5px),
+      radial-gradient(ellipse at 65% 30%,#325444,var(--ink) 72%);
+    color:var(--chalk); font:1rem/1.5 system-ui,sans-serif;
+  }
+  main { width:min(72rem,100%); padding:clamp(1.35rem,5vw,4.5rem); }
+  .layout { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:clamp(2rem,6vw,6rem); }
+  h1 { margin:0; font:bold clamp(3.25rem,8.3vw,8rem)/.86 Georgia,serif; letter-spacing:-.075em; }
+  h1 span { display:block; color:var(--gold); }
+  .intro { color:#eadfcb; max-width:28ch; margin:1.5rem 0 1.65rem; }
+  form { max-width:26rem; }
+  label { display:block; margin-bottom:.4rem; font-weight:650; }
+  input,button { font:inherit; }
+  input {
+    width:100%; min-height:3.25rem; padding:.7rem .9rem; color:var(--chalk);
+    background:#101e19; border:1px solid #89978a; border-radius:.4rem;
+  }
+  input::placeholder { color:#bcc4b9; }
+  .shake {
+    width:100%; margin-top:.8rem; min-height:3.25rem; padding:.65rem 1rem;
+    border:0; border-radius:.4rem; background:var(--gold); color:#20190e;
+    font-weight:800; cursor:pointer; box-shadow:0 .24rem 0 #a97733;
+  }
+  .shake:hover { background:#ffdf9f; }
+  .shake:active { transform:translateY(.18rem); box-shadow:none; }
+  :focus-visible { outline:3px solid white; outline-offset:5px; }
+  .stage { display:grid; justify-items:center; }
+  .ball {
+    position:relative; isolation:isolate; display:grid; place-items:center; width:min(100%,27rem);
+    aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(ellipse at 29% 19%,#ffffff94,transparent 27%),
+      radial-gradient(circle at 35% 29%,#8a5a25 0,#2a211b 56%,#0a0c0b 83%);
+    box-shadow:inset 0 0 1rem #25160e, 0 2rem 2.6rem -1.1rem #060a08;
+  }
+  .ball::before {
+    content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1;
+    background:linear-gradient(154deg,transparent 22%,#0004 30%,transparent 72%),
+      linear-gradient(154deg,transparent 28%,#e4a443 29%,#a46222 71%,transparent 72%);
+    mask-image:radial-gradient(circle at 34% 27%,black 8%,#000b 62%,transparent 79%);
+  }
+  .window {
+    width:60%; aspect-ratio:1; display:grid; place-items:center; padding:12%;
+    border:.38rem solid #ac8145; border-radius:50%; text-align:center;
+    background:radial-gradient(circle at 50% 58%,#28243c,#14121c 68%);
+    box-shadow:inset 0 .4rem 1.4rem #000d, 0 .55rem 1.1rem #0008;
+    position:relative;
+  }
+  .window.revealed::before {
+    content:""; position:absolute; inset:14%; clip-path:polygon(50% 0,100% 87%,0 87%);
+    background:linear-gradient(#453876,#2a234a);
+  }
+  .answer { position:relative; margin:0; font-size:clamp(.82rem,2vw,1.24rem); font-weight:850; line-height:1.13; text-wrap:balance; }
+  .ready { font:bold clamp(3.2rem,11vw,7rem)/1 Georgia,serif; color:var(--chalk); }
+  .rolling { animation:rattle .52s ease-in-out; }
+  @keyframes rattle {
+    15%,55% { transform:translateX(-6%) rotate(-9deg); }
+    35%,75% { transform:translateX(6%) rotate(9deg); }
+    90% { transform:translateX(-2%) rotate(-4deg); }
+  }
+  footer { margin-top:clamp(2.25rem,7vw,5.4rem); border-top:1px solid #ffffff38; padding-top:1rem; }
+  footer a { color:#dfd6c2; text-underline-offset:.22em; font-size:.88rem; }
+  @media(max-width:48rem) {
+    .layout { grid-template-columns:1fr; gap:1.85rem; }
+    .stage { grid-row:2; }
+    .ball { width:min(67vw,20rem); }
+    h1 span { display:inline; }
+    .intro { margin:1rem 0; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .rolling { animation:none; }
+  }
+</style>
+<main>
+  <div class="layout">
+    <section aria-labelledby="title">
+      <h1 id="title">The Minus <span>Nine.</span></h1>
+      <p class="intro">Think of a yes-or-no question, then shake the ball. It has a bad feeling about this.</p>
+      <form>
+        <label for="question">Your question (optional)</label>
+        <input id="question" maxlength="200" autocomplete="off" placeholder="Should I send that text?">
+        <button class="shake" type="submit">Shake the ball</button>
+      </form>
+    </section>
+    <div class="stage">
+      <div class="ball">
+        <div class="window" role="status" aria-atomic="true">
+          <span class="ready" aria-hidden="true">−9</span>
+          <p class="answer" hidden></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><a href="https://dissentpins.com/products/negative-nine-ball">Inspired by Dissent Pins’ Negative Nine Ball</a></footer>
+</main>
+<script>
+  const fortunes = [
+    "Quit while you're ahead.",
+    "The outlook has left the building.",
+    "Even the backup plan says no.",
+    "Let's leave that in drafts.",
+    "The universe has muted this thread.",
+    "No. In a very legible font.",
+    "Save yourself the follow-up email.",
+    "That sounds like tomorrow's regret.",
+    "File under absolutely not.",
+    "The odds are doing you a favor.",
+    "The ball would like to abstain. Still no.",
+    "You'll thank me on Thursday.",
+    "Try the other bad idea.",
+    "The forecast calls for consequences.",
+    "Hard pass from the cosmos.",
+    "Your future self is shaking its head.",
+    "Even the fine print says no.",
+    "I checked twice. Somehow worse.",
+    "Let's keep that hypothetical.",
+    "That ship sailed on purpose."
+  ];
+
+  const form = document.querySelector("form");
+  const ball = document.querySelector(".ball");
+  const windowFace = document.querySelector(".window");
+  const ready = document.querySelector(".ready");
+  const answer = document.querySelector(".answer");
+  const button = document.querySelector(".shake");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let previous = -1;
+  let rolling = false;
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (rolling) return;
+
+    const draw = Math.floor(Math.random() * (fortunes.length - Number(previous >= 0)));
+    previous = previous >= 0 && draw >= previous ? draw + 1 : draw;
+    rolling = true;
+    button.setAttribute("aria-disabled", "true");
+    windowFace.setAttribute("aria-busy", "true");
+    windowFace.classList.remove("revealed");
+    answer.hidden = true;
+    ready.hidden = false;
+    ball.classList.add("rolling");
+
+    function reveal() {
+      ball.classList.remove("rolling");
+      ready.hidden = true;
+      windowFace.classList.add("revealed");
+      answer.textContent = fortunes[previous];
+      answer.hidden = false;
+      windowFace.removeAttribute("aria-busy");
+      button.removeAttribute("aria-disabled");
+      button.textContent = "Shake again";
+      rolling = false;
+    }
+
+    if (reducedMotion.matches) reveal();
+    else setTimeout(reveal, 520);
+  });
+</script>
+</html>
